@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>For you po baby</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rose:   #c94a6e;
+    --blush:  #f5dce6;
+    --cream:  #fdf6ef;
+    --ink:    #2a1a22;
+    --muted:  #9b7a88;
+    --petal:  #ead5df;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .petal {
+    position: fixed;
+    width: 10px; height: 14px;
+    border-radius: 50% 50% 50% 0;
+    background: var(--petal);
+    opacity: 0;
+    animation: drift linear infinite;
+    pointer-events: none;
+  }
+  @keyframes drift {
+    0%   { transform: translateY(-20px) rotate(0deg);   opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; transform: scale(0.97); }
+
+  #intro { gap: 0; }
+
+  .intro-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+    animation: fadeUp 1s ease 0.3s both;
+  }
+
+  .intro-headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(3rem, 10vw, 6.5rem);
+    line-height: 1;
+    color: var(--ink);
+    text-align: center;
+    animation: fadeUp 1s ease 0.5s both;
+  }
+  .intro-headline em {
+    font-style: italic;
+    color: var(--rose);
+  }
+
+  .intro-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1rem, 3vw, 1.35rem);
+    color: var(--muted);
+    margin-top: 18px;
+    animation: fadeUp 1s ease 0.7s both;
+  }
+
+  .intro-btn {
+    margin-top: 52px;
+    padding: 14px 42px;
+    border: 1px solid var(--rose);
+    background: transparent;
+    color: var(--rose);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 100px;
+    transition: background 0.25s, color 0.25s, transform 0.15s;
+    animation: fadeUp 1s ease 1s both;
+  }
+  .intro-btn:hover { background: var(--rose); color: #fff; transform: scale(1.03); }
+  .intro-btn:active { transform: scale(0.98); }
+
+  .heart-row {
+    display: flex; gap: 8px;
+    margin-top: 36px;
+    animation: fadeUp 1s ease 1.2s both;
+  }
+  .heart-row span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--petal);
+    display: inline-block;
+  }
+  .heart-row span:nth-child(2) { background: var(--muted); }
+  .heart-row span:nth-child(3) { background: var(--rose); }
+
+  #envelope-screen { background: var(--cream); }
+
+  .envelope-wrap {
+    position: relative;
+    width: 260px; height: 180px;
+    cursor: pointer;
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+
+  .env-body {
+    position: absolute; inset: 0;
+    background: #fff;
+    border: 1.5px solid var(--petal);
+    border-radius: 4px 4px 6px 6px;
+    overflow: hidden;
+  }
+  .env-body::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 60%;
+    background: var(--blush);
+    clip-path: polygon(0 100%, 50% 0, 100% 100%);
+  }
+
+  .env-flap {
+    position: absolute;
+    top: -1px; left: -1.5px; right: -1.5px;
+    height: 96px;
+    background: #fff;
+    border: 1.5px solid var(--petal);
+    border-bottom: none;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform 0.7s cubic-bezier(0.4,0,0.2,1);
+    z-index: 2;
+  }
+  .envelope-wrap.open .env-flap {
+    transform: rotateX(-180deg);
+  }
+
+  .env-letter {
+    position: absolute;
+    left: 18px; right: 18px;
+    bottom: 14px;
+    height: 110px;
+    background: var(--cream);
+    border: 1px solid var(--petal);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    transition: transform 0.7s cubic-bezier(0.4,0,0.2,1) 0.3s;
+    z-index: 1;
+  }
+  .envelope-wrap.open .env-letter {
+    transform: translateY(-80px);
+  }
+  .env-letter-line {
+    width: 60%; height: 1px;
+    background: var(--petal);
+    box-shadow: 0 8px 0 var(--petal), 0 16px 0 var(--petal);
+  }
+
+  .env-hint {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 28px;
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+
+  /* ── Message screen: full-height scrollable ── */
+  #message-screen {
+    justify-content: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 48px 24px 60px;
+  }
+
+  #message-screen::-webkit-scrollbar { width: 4px; }
+  #message-screen::-webkit-scrollbar-track { background: transparent; }
+  #message-screen::-webkit-scrollbar-thumb { background: var(--petal); border-radius: 4px; }
+
+  /* Scroll-fade hint at bottom */
+  .scroll-fade {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: linear-gradient(to top, var(--cream) 20%, transparent);
+    pointer-events: none;
+    transition: opacity 0.4s;
+    z-index: 10;
+  }
+  .scroll-fade.hidden-fade { opacity: 0; }
+
+  .message-card {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--petal);
+    border-radius: 16px;
+    padding: 52px 48px 48px;
+    animation: fadeUp 0.9s ease both;
+    position: relative;
+  }
+
+  .msg-deco {
+    position: absolute;
+    top: -14px; left: 50%; transform: translateX(-50%);
+    font-size: 22px;
+    line-height: 1;
+  }
+
+  .msg-to {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .msg-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--rose);
+    margin-bottom: 32px;
+    line-height: 1.1;
+  }
+
+  .msg-divider {
+    width: 40px; height: 1px;
+    background: var(--petal);
+    margin-bottom: 28px;
+  }
+
+  .msg-body {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 300;
+    line-height: 1.85;
+    color: var(--ink);
+    white-space: pre-line;
+  }
+
+  .msg-from {
+    margin-top: 36px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--muted);
+  }
+
+  .msg-hearts {
+    margin-top: 40px;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .msg-hearts span {
+    font-size: 18px;
+    animation: heartbeat 1.4s ease infinite;
+  }
+  .msg-hearts span:nth-child(2) { animation-delay: 0.2s; font-size: 22px; }
+  .msg-hearts span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes heartbeat {
+    0%,100%{ transform: scale(1); }
+    14%    { transform: scale(1.25); }
+    28%    { transform: scale(1); }
+    42%    { transform: scale(1.15); }
+    70%    { transform: scale(1); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 560px) {
+    .message-card { padding: 40px 24px 36px; }
+    .intro-headline { font-size: 3.2rem; }
+    .msg-body { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="petals"></div>
+
+<!-- SCREEN 1: Intro -->
+<div class="screen" id="intro">
+  <p class="intro-label">something for you po </p>
+  <h1 class="intro-headline">baby<br><em></em></h1>
+  <p class="intro-sub">from someone na IT po HAHAHHAHAHA.</p>
+  <div class="heart-row">
+    <span></span><span></span><span></span>
+  </div>
+  <button class="intro-btn" onclick="goEnvelope()">Open it &rarr;</button>
+</div>
+
+<!-- SCREEN 2: Envelope -->
+<div class="screen hidden" id="envelope-screen">
+  <div class="envelope-wrap" id="env" onclick="openEnvelope()">
+    <div class="env-body"></div>
+    <div class="env-flap"></div>
+    <div class="env-letter">
+      <div class="env-letter-line"></div>
+    </div>
+  </div>
+  <p class="env-hint">tap to open</p>
+</div>
+
+<!-- SCREEN 3: Message -->
+<div class="screen hidden" id="message-screen">
+  <div class="message-card">
+    <div class="msg-deco">&#10024;</div>
+    <p class="msg-to">for</p>
+    <h2 class="msg-name">baby</h2>
+    <div class="msg-divider"></div>
+    <p class="msg-body" id="msg-body"></p>
+    <p class="msg-from">— from babi hihi &#10084;</p>
+    <div class="msg-hearts">
+      <span>&#10084;&#65039;</span>
+      <span>&#10084;&#65039;</span>
+      <span>&#10084;&#65039;</span>
+    </div>
+  </div>
+</div>
+
+<!-- Scroll fade hint -->
+<div class="scroll-fade hidden-fade" id="scroll-fade"></div>
+
+<script>
+  const MESSAGE = `Hi baby, this is just a short surprise message lang kasi bigla ko lang natripan mag code HAHAHAHAH, so anyways, You mean so much to me po and I'm so grateful palagi sa mga binibigay mo sakin specially sa time and effort mo, just want to say to you na hindi mo deserve ang mag negative thoughts about yourself kasi you are such a wonderful person and you deserve all the love and happiness that this world can offer. I hope this message made you smile and feel loved, because that's all I want for you po. sana lagi mong tandaan na ako lagi ang kakampi mo sa lahat at lagi akong nandito para sa'yo, kung sino man ang aaway at umaaway sayo ay hindi natin bati oki? kaaway natin sila HAHAHAHAHA. I hope you find peace and healing din po from everything na nangyari sayo and saatin, I hope well do better po this time po and mas maging better version ng sarili natin, laging tatandaan na mas maging open and makipag communicate po saakin, bawal ang mag tatago ng problema oki? don't be afraid to be vulnerable and maging emmotional saakin kasi I want to understand you fully din hindi yung ikaw lang po ang nakakaintindi sayo ano po? gusto ko din matutunan yun and I hope you always remember that you are not alone and that you have me and so many people who love you and cared for you. I can't wait to see you again and give you a big hug! I lovee you always po!! `;
+
+  document.getElementById('msg-body').textContent = MESSAGE;
+
+  // Falling petals
+  const petalContainer = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+    p.style.width = (8 + Math.random() * 8) + 'px';
+    p.style.height = (12 + Math.random() * 10) + 'px';
+    petalContainer.appendChild(p);
+  }
+
+  function goEnvelope() {
+    document.getElementById('intro').classList.add('hidden');
+    setTimeout(() => {
+      document.getElementById('envelope-screen').classList.remove('hidden');
+    }, 300);
+  }
+
+  let opened = false;
+  function openEnvelope() {
+    if (opened) return;
+    opened = true;
+    document.getElementById('env').classList.add('open');
+    setTimeout(() => {
+      document.getElementById('envelope-screen').classList.add('hidden');
+      const ms = document.getElementById('message-screen');
+      ms.classList.remove('hidden');
+
+      // Show scroll fade hint
+      const fade = document.getElementById('scroll-fade');
+      fade.classList.remove('hidden-fade');
+
+      // Hide fade when scrolled to bottom
+      ms.addEventListener('scroll', () => {
+        const atBottom = ms.scrollTop + ms.clientHeight >= ms.scrollHeight - 20;
+        fade.classList.toggle('hidden-fade', atBottom);
+      });
+    }, 1200);
+  }
+</script>
+</body>
+</html>
